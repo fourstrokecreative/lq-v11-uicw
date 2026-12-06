@@ -64,20 +64,14 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuIsOpen()) { setMenu(false); mb.focus(); } });
   }
 
-  /* ---------- header state ---------- */
-  var lastY = 0;
+  /* ---------- header state (v13: always visible once past the hero; solid bar with a hysteresis band so it never flickers) ---------- */
+  var solid = false;
   function onScrollHdr() {
-    var y = window.scrollY;
     if (!chrome) return;
-    if (menuIsOpen()) {
-      chrome.classList.remove("is-hidden");
-      lastY = y;
-      return;
-    }
-    chrome.classList.toggle("is-solid", y > 40);
-    chrome.classList.toggle("is-hidden", y > 500 && y > lastY + 2 && !(chrome.contains && chrome.contains(document.activeElement)));
-    if (y < lastY - 2) chrome.classList.remove("is-hidden");
-    lastY = y;
+    var y = window.scrollY;
+    if (!solid && y > 90) solid = true;
+    else if (solid && y < 30) solid = false;
+    chrome.classList.toggle("is-solid", solid);
   }
   window.addEventListener("scroll", onScrollHdr, { passive: true }); onScrollHdr();
 
@@ -558,7 +552,7 @@
   $$(".hl").forEach(function (h) {
     var a = $(".hl__a", h), b = $(".hl__b", h);
     var tl = gsap.timeline({ scrollTrigger: { trigger: h, start: "top 88%", once: true } });
-    if (a) tl.from(lines(a), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.08 });
+    if (a) tl.from(lines(a), { yPercent: 130, duration: 1.1, ease: "expo.out", stagger: 0.08 });
     if (b) tl.from(b, { opacity: 0, y: 18, duration: 0.8, ease: "power3.out" }, "-=0.75");
   });
   $$("[data-rise]").forEach(function (el) {
@@ -674,29 +668,6 @@
         ents.forEach(function (e) { on = e.isIntersecting; if (on) start(); else stop(); });
       }, { threshold: 0.25 }).observe(f);
     } else start();
-  });
-
-  /* ---------- two ways in (expanding cards) ---------- */
-  $$("[data-ways]").forEach(function (sec) {
-    var panels = $$("[data-way]", sec);
-    function open(p) {
-      panels.forEach(function (x) {
-        var on = x === p;
-        x.classList.toggle("is-open", on);
-        if (on) x.classList.add("is-lit");
-      });
-    }
-    panels.forEach(function (p) {
-      p.addEventListener("mouseenter", function () { open(p); });
-      p.addEventListener("focus", function () { open(p); });
-      p.addEventListener("click", function (e) {
-        if (e.target.closest("a")) return;
-        open(p);
-      });
-      p.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(p); }
-      });
-    });
   });
 
   /* ---------- how it works (pinned chapter with flap counter) ---------- */
@@ -916,15 +887,18 @@
       .to(items, { opacity: 1, x: 0, duration: 0.4, stagger: 0.25, ease: "power2.out" }, 0.45);
   });
 
-  /* conveyor belt: stats ride across with the scroll, rollers turn */
+  /* conveyor belt (v13): the yellow section PINS, the belt rides every stat across the screen, then it releases. Thumb scroll drives it. */
   $$("[data-belt]").forEach(function (sec) {
-    var cargo = $("[data-belt-cargo]", sec), rollers = $$(".belt__rollers i", sec), skin = $(".belt__skin", sec);
-    if (!cargo) return;
-    function travel() { return Math.max(0, cargo.scrollWidth - window.innerWidth * 0.9); }
-    var st = { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8, invalidateOnRefresh: true };
-    gsap.fromTo(cargo, { x: function () { return window.innerWidth * 0.18; } }, { x: function () { return -travel(); }, ease: "none", scrollTrigger: st });
-    gsap.to(rollers, { rotation: 1080, ease: "none", scrollTrigger: { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8 } });
-    if (skin) gsap.fromTo(skin, { backgroundPositionX: 0 }, { backgroundPositionX: -1600, ease: "none", scrollTrigger: { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8 } });
+    var cargo = $("[data-belt-cargo]", sec), rollers = $$(".belt__rollers i", sec), skin = $(".belt__skin", sec), prog = $(".belt__prog i", sec);
+    if (!cargo || reduce) return;
+    function travel() { return Math.max(0, cargo.scrollWidth - window.innerWidth); }
+    var tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
+      trigger: sec, start: "top top", end: function () { return "+=" + Math.round(travel() * 1.05 + 40); },
+      pin: true, scrub: 0.4, anticipatePin: 1, invalidateOnRefresh: true } });
+    tl.fromTo(cargo, { x: 0 }, { x: function () { return -travel(); }, duration: 1 }, 0)
+      .to(rollers, { rotation: 1080, duration: 1 }, 0);
+    if (skin) tl.fromTo(skin, { backgroundPositionX: 0 }, { backgroundPositionX: -1600, duration: 1 }, 0);
+    if (prog) tl.fromTo(prog, { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
   });
 
   /* footer strata seam: layers drift, logo is cut free, cap-lamp sweeps it */
