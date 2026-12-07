@@ -421,7 +421,7 @@
           var full = data.path === "Work" ? base + "find-work/" : base + "need-workers/";
           opts([
             { label: "Send to LIQUIID", hv: true, go: function () {
-              bot(["Preview only: in the live site this goes straight to Seb at labour@liquiid.com.au. Nothing was sent.", "Want to fill in the full sheet or give Seb a call?"], function () {
+              bot(["On the live site this goes straight to Seb at labour@liquiid.com.au. Nothing was sent from the preview.", "Want to fill in the full sheet or give Seb a call?"], function () {
                 opts([{ label: "Call Seb", href: TEL, hv: true }, { label: data.path === "Work" ? "Introduce yourself" : "Open the full sheet", href: full }, { label: "Start again", echo: false, go: restart }]);
               });
             } },
