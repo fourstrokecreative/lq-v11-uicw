@@ -388,7 +388,7 @@
       },
       need3: function () {
         bot("And how soon do you need people?", function () {
-          opts(["Breakdown, need people now", "Planned shutdown", "Ongoing", "Just planning ahead"].map(function (t) { return { label: t, key: "urgency", go: flows.contact }; }));
+          opts(["Breakdown, need people now", "A project", "Ongoing", "Just planning ahead"].map(function (t) { return { label: t, key: "urgency", go: flows.contact }; }));
         });
       },
       work1: function () { bot("Good to hear from you. What's your trade?", function () { opts(["Mechanical", "Electrical", "Something else"].map(function (t) { return { label: t, key: "trade", go: flows.work2 }; })); }); },
