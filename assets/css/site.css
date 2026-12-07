@@ -1018,6 +1018,9 @@ body::before{content:"";display:block;background-image:url(../img/grit.webp);opa
 .ftr__nav a:hover{color:var(--hv);transform:translateX(8px)}
 .ftr__no{font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--ref)}
 .ftr__det a{text-decoration:none}
+.ftr__social{display:flex;gap:10px;margin-top:16px;padding:0;list-style:none}
+.ftr__soc{display:grid;place-items:center;width:36px;height:36px;color:var(--dust);border:1px solid rgba(184,188,180,.45);text-decoration:none;transition:color .25s,border-color .25s,background .25s}
+.ftr__soc:hover,.ftr__soc:focus-visible{color:var(--ink);background:var(--hv);border-color:var(--hv)}
 .ftr__top{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--hv);font:600 12px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .ftr__cage{position:relative;width:26px;height:34px;border:2px solid var(--hv);overflow:hidden;flex:none}
 .ftr__cage i{position:absolute;left:3px;right:3px;top:100%;height:2px;background:var(--hv);box-shadow:0 8px 0 var(--hv),0 16px 0 var(--hv),0 24px 0 var(--hv)}
